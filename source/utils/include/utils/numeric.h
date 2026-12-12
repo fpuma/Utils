@@ -32,6 +32,7 @@ namespace puma
     {
         static_assert(std::is_floating_point<T>::value);
 
+        if (std::isnan( _a ) || std::isnan( _b )) return false; //Must be explicit, with /fp:fast NaN == x is true
         if (_a == _b) return true;
         if (!std::isfinite( _a ) || !std::isfinite( _b )) return false; //Scaling the tolerance does not work with infinity
 

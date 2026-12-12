@@ -84,12 +84,15 @@ TEST( Geometry, VecScaleAssign )
     EXPECT_TRUE( vec3 == Vec3( 3.0f, 6.0f, 9.0f ) );
 
 #ifdef _DEBUG
-    EXPECT_DEATH( vec2 / 0.0f, "_scale != 0" );
-    EXPECT_DEATH( vec2 /= 0.0f, "_scale != 0" );
-    EXPECT_DEATH( vec2i / 0, "_scale != 0" );
-    EXPECT_DEATH( vec2i /= 0, "_scale != 0" );
-    EXPECT_DEATH( vec3 / 0.0f, "_scale != 0" );
-    EXPECT_DEATH( vec3 /= 0.0f, "_scale != 0" );
+    //volatile so the compiler does not see a constant division by zero (warning C4723)
+    volatile float zero = 0.0f;
+    volatile int zeroInt = 0;
+    EXPECT_DEATH( vec2 / zero, "_scale != 0" );
+    EXPECT_DEATH( vec2 /= zero, "_scale != 0" );
+    EXPECT_DEATH( vec2i / zeroInt, "_scale != 0" );
+    EXPECT_DEATH( vec2i /= zeroInt, "_scale != 0" );
+    EXPECT_DEATH( vec3 / zero, "_scale != 0" );
+    EXPECT_DEATH( vec3 /= zero, "_scale != 0" );
 #endif
 }
 
@@ -108,6 +111,8 @@ TEST( Numeric, IsNearlyEqual )
     EXPECT_TRUE( isNearlyEqual( inf, inf ) );
     EXPECT_FALSE( isNearlyEqual( inf, 1.0f ) );
     EXPECT_FALSE( isNearlyEqual( nan, nan ) );
+    EXPECT_FALSE( isNearlyEqual( nan, 1.0f ) );
+    EXPECT_FALSE( isNearlyEqual( 1.0f, nan ) );
 }
 
 TEST( Geometry, VecNearlyEqual )
