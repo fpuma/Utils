@@ -31,6 +31,7 @@ namespace puma
         
         void pause()
         {
+            *m_currentExecutionTime = (float)m_timeReference.getElapsedSeconds();
             m_syncedTimer.pause();
         }
 
