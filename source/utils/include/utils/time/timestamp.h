@@ -51,7 +51,7 @@ namespace puma
         Weekday getWeekday() const
         {
             assert( m_timeStruct.tm_wday >= (int)Weekday::Sunday );
-            assert( m_timeStruct.tm_wday <  (int)Weekday::Saturday );
+            assert( m_timeStruct.tm_wday <= (int)Weekday::Saturday );
             return (Weekday)m_timeStruct.tm_wday;
         }
 
@@ -65,7 +65,7 @@ namespace puma
             m_timeStruct.tm_hour = _hour;
             m_timeStruct.tm_mday = _monthDay;
             m_timeStruct.tm_mon = _month;
-            m_timeStruct.tm_year = _year;
+            m_timeStruct.tm_year = _year - 1900;
 
             mktime( &m_timeStruct );
         }
@@ -102,7 +102,7 @@ namespace puma
 
         void setYear( int year )
         {
-            m_timeStruct.tm_year = year;
+            m_timeStruct.tm_year = year - 1900;
             mktime( &m_timeStruct );
         }
 
