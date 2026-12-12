@@ -63,7 +63,7 @@ namespace puma
             } );
         }
 
-        CategoryInfo getCategoryInfo( const LogCategory _logCategory )
+        CategoryInfo getCategoryInfo( const LogCategory _logCategory ) const
         {
             LogCategory category = _logCategory.value() < m_categoryNames.size() ? _logCategory : LogCategory();
             const char* name = category.value() != kInvalidLogCategory ? m_categoryNames[category.value()].c_str() : "UnregisteredCategory";

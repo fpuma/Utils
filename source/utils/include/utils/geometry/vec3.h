@@ -30,7 +30,7 @@ namespace puma
             return Vec3( x - _other.x, y - _other.y, z - _other.z );
         }
 
-        Vec3 operator - ()
+        Vec3 operator - () const
         {
             return Vec3( -x, -y, -z );
         }

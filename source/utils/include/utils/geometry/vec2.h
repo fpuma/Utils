@@ -17,7 +17,7 @@ namespace puma
             return { x - _other.x, y - _other.y };
         }
 
-        Vec2 operator - ()
+        Vec2 operator - () const
         {
             return { -x, -y };
         }

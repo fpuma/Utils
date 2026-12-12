@@ -38,7 +38,7 @@ namespace puma
             return *this;
         }
 
-        UniqueRealizationContainer<BaseClass> cloneRegistriesOnly()
+        UniqueRealizationContainer<BaseClass> cloneRegistriesOnly() const
         {
             return UniqueRealizationContainer<BaseClass>( *this, true );
         }

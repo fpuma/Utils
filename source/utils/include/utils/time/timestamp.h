@@ -117,7 +117,7 @@ namespace puma
             gmtime_s( &m_timeStruct, &auxTime );
         }
 
-        const std::string toString()
+        const std::string toString() const
         {
             char buffer[26];
 
