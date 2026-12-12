@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cmath>
 #include <limits>
+#include <type_traits>
 
 namespace puma
 {
@@ -23,4 +25,21 @@ namespace puma
     constexpr s16 kMaxS16 = std::numeric_limits<s16>::max();
     constexpr s32 kMaxS32 = std::numeric_limits<s32>::max();
     constexpr s64 kMaxS64 = std::numeric_limits<s64>::max();
+
+    //The tolerance is absolute for values up to 1 and relative to the biggest value above that
+    template <class T>
+    inline bool isNearlyEqual( T _a, T _b, T _tolerance = static_cast<T>(1e-5) )
+    {
+        static_assert(std::is_floating_point<T>::value);
+
+        if (_a == _b) return true;
+        if (!std::isfinite( _a ) || !std::isfinite( _b )) return false; //Scaling the tolerance does not work with infinity
+
+        const T absA = std::abs( _a );
+        const T absB = std::abs( _b );
+        const T biggest = absA > absB ? absA : absB;
+        const T scale = biggest > static_cast<T>(1) ? biggest : static_cast<T>(1);
+
+        return std::abs( _a - _b ) <= _tolerance * scale;
+    }
 }

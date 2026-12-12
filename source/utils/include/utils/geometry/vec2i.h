@@ -1,7 +1,8 @@
 #pragma once
 
-#include <utils/numerictypes.h>
+#include <utils/numeric.h>
 
+#include <assert.h>
 #include <math.h>
 #include <tuple>
 
@@ -46,6 +47,41 @@ namespace puma
         Vec2i operator * (int _scale) const
         {
             return { x * _scale, y * _scale };
+        }
+
+        Vec2i operator / (int _scale) const
+        {
+            assert( _scale != 0 ); //Division by zero
+            return { x / _scale, y / _scale };
+        }
+
+        Vec2i& operator *= (int _scale)
+        {
+            x *= _scale;
+            y *= _scale;
+            return *this;
+        }
+
+        Vec2i& operator /= (int _scale)
+        {
+            assert( _scale != 0 ); //Division by zero
+            x /= _scale;
+            y /= _scale;
+            return *this;
+        }
+
+        Vec2i& operator += (const Vec2i& _other)
+        {
+            x += _other.x;
+            y += _other.y;
+            return *this;
+        }
+
+        Vec2i& operator -= (const Vec2i& _other)
+        {
+            x -= _other.x;
+            y -= _other.y;
+            return *this;
         }
 
         Vec2i& operator = (const Vec2i& _other)

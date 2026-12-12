@@ -5,7 +5,7 @@
 
 #include <utils/containers/uniquerealizationcontainer.h>
 #include <utils/noncopyable.h>
-#include <utils/numerictypes.h>
+#include <utils/numeric.h>
 
 #include <vector>
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <utils/genericid.h>
-#include <utils/numerictypes.h>
+#include <utils/numeric.h>
 
 namespace puma
 {

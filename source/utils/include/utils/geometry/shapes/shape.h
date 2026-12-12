@@ -5,7 +5,7 @@
 #include <utils/geometry/shapes/polygon.h>
 #include <utils/geometry/shapes/shapedefs.h>
 #include <utils/graphics/dimensions.h>
-#include <utils/numerictypes.h>
+#include <utils/numeric.h>
 
 namespace puma
 {

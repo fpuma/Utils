@@ -3,7 +3,7 @@
 #include <utils/containers/containedvector.h>
 #include <utils/geometry/shapes/shapedefs.h>
 #include <utils/geometry/vec2.h>
-#include <utils/numerictypes.h>
+#include <utils/numeric.h>
 
 namespace puma
 {
