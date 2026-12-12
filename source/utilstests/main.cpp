@@ -40,7 +40,6 @@ int main( int argc, char* argv[] )
 #include <utils/time/timereference.h>
 #include <utils/time/timestamp.h>
 #include <utils/defaultinstance.h>
-#include <utils/formatstring.h>
 #include <utils/genericid.h>
 #include <utils/hash.h>
 #include <utils/multithreadbuffer.h>
