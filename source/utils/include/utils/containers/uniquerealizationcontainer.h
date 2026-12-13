@@ -6,6 +6,7 @@
 #include <memory>
 #include <typeindex>
 #include <unordered_map>
+#include <vector>
 
 namespace puma
 {
@@ -201,6 +202,8 @@ namespace puma
             }
         }
 
+        //Calls onRemoved for every element, with the type of the realized class.
+        //The destructor can not call the onRemoved of a derived class, call clear() in the destructor of the derived class if needed.
         void clear()
         {
             assert( std::all_of( m_elements.begin(), m_elements.end(), []( Elements::value_type elementPtr )
@@ -208,12 +211,26 @@ namespace puma
                     return 2 == elementPtr.second.use_count();
                 } ) );
 
-            m_elements.clear();
+            while (!m_elements.empty())
+            {
+                remove( m_elements.begin()->first );
+            }
         }
 
         size_t size() const
         {
             return m_elements.size();
+        }
+
+        std::vector<std::type_index> getElementTypes() const
+        {
+            std::vector<std::type_index> types;
+            types.reserve( m_elements.size() );
+            for (const auto& element : m_elements)
+            {
+                types.push_back( element.first );
+            }
+            return types;
         }
 
     protected:

@@ -234,3 +234,59 @@ TEST( MappedRealizationContainer, MoveAssignment )
     EXPECT_FALSE( destination.contains( 5 ) );
     EXPECT_FALSE( destination.isRegistered<TestRealization1>() );
 }
+
+namespace
+{
+    class MappedCallbackRecorder : public MappedRealizationContainer<int, ITestBase>
+    {
+    public:
+
+        std::vector<std::pair<int, std::type_index>> removed;
+
+    protected:
+
+        void onRemoved( int _key, std::shared_ptr<ITestBase> _element, std::type_index _typeIndex ) override
+        {
+            EXPECT_NE( _element, nullptr );
+            removed.push_back( { _key, _typeIndex } );
+        }
+    };
+}
+
+TEST( MappedRealizationContainer, RemoveMissingType )
+{
+    MappedCallbackRecorder container;
+    container.registerClass<TestRealization0>();
+    container.registerClass<TestRealization1>();
+    container.add<TestRealization0>( 0 );
+
+#ifdef _DEBUG
+    EXPECT_DEATH( container.remove<TestRealization1>( 0 ), "itElement != m_elements.end" );
+#else
+    container.remove<TestRealization1>( 0 );
+    EXPECT_TRUE( container.removed.empty() );
+    EXPECT_TRUE( container.contains<TestRealization0>( 0 ) );
+#endif
+
+    container.remove<TestRealization0>( 0 );
+    EXPECT_EQ( container.removed.size(), 1 );
+    EXPECT_EQ( container.size(), 0 );
+}
+
+TEST( MappedRealizationContainer, ClearCallsOnRemoved )
+{
+    const std::type_index type0( typeid(TestRealization0) );
+    const std::type_index type1( typeid(TestRealization1) );
+
+    MappedCallbackRecorder container;
+    container.registerInterface<ITestInterface, TestRealization0>();
+    container.registerClass<TestRealization1>();
+
+    container.add<ITestInterface>( 0 );
+    container.add<TestRealization1>( 0 );
+    container.add<TestRealization1>( 1 );
+    container.clear();
+
+    EXPECT_EQ( container.size(), 0 );
+    EXPECT_THAT( container.removed, ::testing::UnorderedElementsAre( std::make_pair( 0, type0 ), std::make_pair( 0, type1 ), std::make_pair( 1, type1 ) ) );
+}

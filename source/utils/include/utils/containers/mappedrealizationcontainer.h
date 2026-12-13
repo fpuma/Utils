@@ -161,7 +161,12 @@ namespace puma
 
             if (itElement != m_elements.end())
             {
-                onRemoved( _key, itElement->second.getSafely( _typeIndex ), _typeIndex );
+                auto element = itElement->second.getSafely( _typeIndex );
+                if (nullptr == element) return;
+
+                onRemoved( _key, element, _typeIndex );
+                element.reset(); //The container must have the last reference when removing it
+
                 itElement->second.remove( _typeIndex );
                 if (itElement->second.size() == 0)
                 {
@@ -229,9 +234,22 @@ namespace puma
             }
         }
 
+        //Calls onRemoved for every element, with the type of the realized class.
+        //The destructor can not call the onRemoved of a derived class, call clear() in the destructor of the derived class if needed.
         void clear()
         {
-            m_elements.clear();
+            while (!m_elements.empty())
+            {
+                const Key key = m_elements.begin()->first;
+                for (std::type_index type : m_elements.begin()->second.getElementTypes())
+                {
+                    if (contains( key, type )) //It could have been removed by a previous onRemoved
+                    {
+                        onRemoved( key, getSafely( key, type ), type );
+                    }
+                }
+                m_elements.erase( key );
+            }
         }
 
         size_t size() const

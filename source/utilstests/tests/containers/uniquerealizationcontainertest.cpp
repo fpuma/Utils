@@ -224,3 +224,68 @@ TEST( UniqueRealizationContainer, MoveAssignment )
     destination.remove<ITestInterface>();
     EXPECT_EQ( destination.size(), 0 );
 }
+
+namespace
+{
+    class CallbackRecorder : public UniqueRealizationContainer<ITestBase>
+    {
+    public:
+
+        ~CallbackRecorder() { clear(); }
+
+        std::vector<std::type_index>* removedTypes = nullptr;
+        bool removeOtherOnCallback = false;
+
+    protected:
+
+        void onRemoved( std::shared_ptr<ITestBase> _element, std::type_index _typeIndex ) override
+        {
+            EXPECT_NE( _element, nullptr );
+            removedTypes->push_back( _typeIndex );
+
+            if (removeOtherOnCallback)
+            {
+                removeOtherOnCallback = false;
+                const bool isType0 = _typeIndex == std::type_index( typeid(TestRealization0) );
+                remove( isType0 ? std::type_index( typeid(TestRealization1) ) : std::type_index( typeid(TestRealization0) ) );
+            }
+        }
+    };
+}
+
+TEST( UniqueRealizationContainer, ClearCallsOnRemoved )
+{
+    const std::type_index type0( typeid(TestRealization0) );
+    const std::type_index type1( typeid(TestRealization1) );
+    std::vector<std::type_index> removedTypes;
+
+    {
+        CallbackRecorder container;
+        container.removedTypes = &removedTypes;
+        container.registerInterface<ITestInterface, TestRealization0>();
+        container.registerClass<TestRealization1>();
+
+        container.add<ITestInterface>();
+        container.add<TestRealization1>();
+        container.clear();
+
+        EXPECT_EQ( container.size(), 0 );
+        EXPECT_THAT( removedTypes, ::testing::UnorderedElementsAre( type0, type1 ) );
+
+        //Removing another element from the callback is safe
+        removedTypes.clear();
+        container.add<ITestInterface>();
+        container.add<TestRealization1>();
+        container.removeOtherOnCallback = true;
+        container.clear();
+
+        EXPECT_EQ( container.size(), 0 );
+        EXPECT_THAT( removedTypes, ::testing::UnorderedElementsAre( type0, type1 ) );
+
+        removedTypes.clear();
+        container.add<TestRealization1>();
+    }
+
+    //The destructor of CallbackRecorder calls clear()
+    EXPECT_THAT( removedTypes, ::testing::ElementsAre( type1 ) );
+}
