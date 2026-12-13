@@ -134,3 +134,10 @@ TEST( Geometry, VecNearlyEqual )
     EXPECT_FALSE( vec3 == Vec3( 1.0f, 2.1f, 3.0f ) );
     EXPECT_FALSE( vec3 == Vec3( 1.0f, 2.0f, 3.1f ) );
 }
+
+TEST( Geometry, VecNormalizeZero )
+{
+    EXPECT_TRUE( Vec2().normalize() == Vec2() );
+    EXPECT_TRUE( Vec3().normalize() == Vec3() );
+    EXPECT_TRUE( Vec3( 0.0f, 3.0f, 4.0f ).normalize() == Vec3( 0.0f, 0.6f, 0.8f ) );
+}

@@ -114,7 +114,12 @@ namespace puma
         Vec3 normalize() const
         {
             float vecLength = length();
-            return { x / vecLength, y / vecLength, z / vecLength };
+            Vec3 result;
+            if ( vecLength > 0.0f )
+            {
+                result = { x / vecLength, y / vecLength, z / vecLength };
+            }
+            return result;
         }
 
         float x = 0;
