@@ -1,8 +1,10 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <assert.h>
 #include <iterator>
+#include <utility>
 
 namespace puma
 {
@@ -27,9 +29,6 @@ namespace puma
             return m_container[_index];
         }
 
-        ElementType* data() { return m_container.begin(); }
-        const ElementType* data() const { return m_container.begin(); }
-
         void push_back( const ElementType& _element )
         {
             assert( m_currentSize < ContainerSize ); //max size of container has been reached
@@ -39,7 +38,9 @@ namespace puma
 
         void push_back( ElementType&& _element )
         {
-            push_back( _element );
+            assert( m_currentSize < ContainerSize ); //max size of container has been reached
+            m_container[m_currentSize] = std::move( _element );
+            ++m_currentSize;
         }
 
         const ElementType& back() const
@@ -59,14 +60,9 @@ namespace puma
 
             size_t elementDistance = std::distance( m_container.begin(), _element );
 
-            if ( _element < (end() - 1) )
-            {
-                void* dst = (void*)(m_container.data() + elementDistance);
-                void* src = (void*)(m_container.data() + elementDistance + 1);
-                size_t copySize = std::distance( _element + 1, end() ) * sizeof(ElementType);
-                std::memcpy( dst, src, copySize );
-            }
+            std::move( _element + 1, end(), _element );
             --m_currentSize;
+            m_container[m_currentSize] = ElementType(); //Release the element left in the freed slot
 
             return m_container.begin() + elementDistance;
         }
@@ -79,7 +75,14 @@ namespace puma
 
         size_t size() const { return m_currentSize; }
         
-        void clear() { m_currentSize = 0; }
+        void clear()
+        {
+            for (ElementType& element : *this)
+            {
+                element = ElementType(); //Release the element
+            }
+            m_currentSize = 0;
+        }
 
     private:
 
