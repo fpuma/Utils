@@ -1,9 +1,8 @@
 #pragma once
 
-#include <assert.h>
 #include <chrono>
+#include <format>
 #include <string>
-#include <time.h>
 
 namespace puma
 {
@@ -19,115 +18,89 @@ namespace puma
         Saturday
     };
 
+    //Calendar date and time. Values out of range move on to the next unit, e.g. the 32nd of January is the 1st of February
     class Timestamp
     {
     public:
 
         Timestamp()
         {
-            m_timeStruct.tm_sec = 0;
-            m_timeStruct.tm_min = 0;
-            m_timeStruct.tm_hour = 0;
-            m_timeStruct.tm_mday = 1;
-            m_timeStruct.tm_mon = 0;
-            m_timeStruct.tm_year = 0;
-
-            m_timeStruct.tm_wday = 0;
-            m_timeStruct.tm_yday = 0;
-            m_timeStruct.tm_isdst = 0;
-
-            mktime( &m_timeStruct );
+            set( 0, 0, 0, 1, 1, 1900 );
         }
 
         virtual ~Timestamp() = default;
 
-        int getSecond()     const { return m_timeStruct.tm_sec; }
-        int getMinute()     const { return m_timeStruct.tm_min; }
-        int getHour()       const { return m_timeStruct.tm_hour; }
-        int getMonthDay()   const { return m_timeStruct.tm_mday; }
-        int getMonth()      const { return m_timeStruct.tm_mon; }
-        int getYear()       const { return m_timeStruct.tm_year + 1900; }
+        int getSecond()     const { return static_cast<int>(getTimeOfDay().seconds().count()); }
+        int getMinute()     const { return static_cast<int>(getTimeOfDay().minutes().count()); }
+        int getHour()       const { return static_cast<int>(getTimeOfDay().hours().count()); }
+        int getMonthDay()   const { return static_cast<int>(static_cast<unsigned int>(getDate().day())); }
+        int getMonth()      const { return static_cast<int>(static_cast<unsigned int>(getDate().month())); } //January is 1
+        int getYear()       const { return static_cast<int>(getDate().year()); }
 
         Weekday getWeekday() const
         {
-            assert( m_timeStruct.tm_wday >= (int)Weekday::Sunday );
-            assert( m_timeStruct.tm_wday <= (int)Weekday::Saturday );
-            return (Weekday)m_timeStruct.tm_wday;
+            return static_cast<Weekday>(std::chrono::weekday( getDays() ).c_encoding());
         }
 
-        int getYearDay() const          { return m_timeStruct.tm_yday; }
-        bool isDaylightSaving() const   { return m_timeStruct.tm_isdst == 1 ? true : false; }
+        int getYearDay() const //The 1st of January is 1
+        {
+            const std::chrono::local_days firstDay( getDate().year() / std::chrono::January / 1 );
+            return static_cast<int>((getDays() - firstDay).count()) + 1;
+        }
+
+        bool isDaylightSaving() const
+        {
+            if (m_isUtc) return false;
+            return std::chrono::current_zone()->get_info( m_time ).first.save != std::chrono::minutes( 0 );
+        }
 
         void set( int _second, int _minute, int _hour, int _monthDay, int _month, int _year )
         {
-            m_timeStruct.tm_sec = _second;
-            m_timeStruct.tm_min = _minute;
-            m_timeStruct.tm_hour = _hour;
-            m_timeStruct.tm_mday = _monthDay;
-            m_timeStruct.tm_mon = _month;
-            m_timeStruct.tm_year = _year - 1900;
+            const std::chrono::year_month month = std::chrono::year( _year ) / std::chrono::January + std::chrono::months( _month - 1 );
 
-            mktime( &m_timeStruct );
+            m_time = std::chrono::local_days( month / 1 )
+                + std::chrono::days( _monthDay - 1 )
+                + std::chrono::hours( _hour )
+                + std::chrono::minutes( _minute )
+                + std::chrono::seconds( _second );
         }
 
-        void setSecond( int second )
-        {
-            m_timeStruct.tm_sec = second;
-            mktime( &m_timeStruct );
-        }
-
-        void setMinute( int minute )
-        {
-            m_timeStruct.tm_min = minute;
-            mktime( &m_timeStruct );
-        }
-
-        void setHour( int hour )
-        {
-            m_timeStruct.tm_hour = hour;
-            mktime( &m_timeStruct );
-        }
-
-        void setMonthDay( int monthDay )
-        {
-            m_timeStruct.tm_mday = monthDay;
-            mktime( &m_timeStruct );
-        }
-
-        void setMonth( int month )
-        {
-            m_timeStruct.tm_mon = month;
-            mktime( &m_timeStruct );
-        }
-
-        void setYear( int year )
-        {
-            m_timeStruct.tm_year = year - 1900;
-            mktime( &m_timeStruct );
-        }
+        void setSecond( int _second )       { set( _second, getMinute(), getHour(), getMonthDay(), getMonth(), getYear() ); }
+        void setMinute( int _minute )       { set( getSecond(), _minute, getHour(), getMonthDay(), getMonth(), getYear() ); }
+        void setHour( int _hour )           { set( getSecond(), getMinute(), _hour, getMonthDay(), getMonth(), getYear() ); }
+        void setMonthDay( int _monthDay )   { set( getSecond(), getMinute(), getHour(), _monthDay, getMonth(), getYear() ); }
+        void setMonth( int _month )         { set( getSecond(), getMinute(), getHour(), getMonthDay(), _month, getYear() ); }
+        void setYear( int _year )           { set( getSecond(), getMinute(), getHour(), getMonthDay(), getMonth(), _year ); }
 
         void setToCurrentLocalTime()
         {
-            time_t auxTime = time( nullptr );
-            localtime_s( &m_timeStruct, &auxTime );
+            m_time = std::chrono::current_zone()->to_local( getCurrentTime() );
+            m_isUtc = false;
         }
+
         void setToCurrentGMTTime()
         {
-            time_t auxTime = time( nullptr );
-            gmtime_s( &m_timeStruct, &auxTime );
+            m_time = std::chrono::local_seconds( getCurrentTime().time_since_epoch() );
+            m_isUtc = true;
         }
 
-        const std::string toString() const
+        std::string toString() const
         {
-            char buffer[26];
-
-            asctime_s( buffer, &m_timeStruct );
-
-            return std::string( buffer );
+            return std::format( "{:%a %b %d %H:%M:%S %Y}\n", m_time );
         }
 
     private:
 
-        tm m_timeStruct;
+        static std::chrono::sys_seconds getCurrentTime()
+        {
+            return std::chrono::floor<std::chrono::seconds>( std::chrono::system_clock::now() );
+        }
+
+        std::chrono::local_days getDays() const { return std::chrono::floor<std::chrono::days>( m_time ); }
+        std::chrono::year_month_day getDate() const { return std::chrono::year_month_day( getDays() ); }
+        std::chrono::hh_mm_ss<std::chrono::seconds> getTimeOfDay() const { return std::chrono::hh_mm_ss<std::chrono::seconds>( m_time - getDays() ); }
+
+        std::chrono::local_seconds m_time; //What the calendar and the clock show, without time zone
+        bool m_isUtc = false;
     };
 }
