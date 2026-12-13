@@ -181,3 +181,46 @@ TEST( UniqueRealizationContainer, Visit )
 
     EXPECT_EQ( controlNumber, 3 );
 }
+
+TEST( UniqueRealizationContainer, MoveConstructor )
+{
+    UniqueRealizationContainer<ITestBase> source;
+    source.registerInterface<ITestInterface, TestRealization0>();
+    source.add<ITestInterface>();
+    const ITestInterface* element = source.get<ITestInterface>();
+
+    UniqueRealizationContainer<ITestBase> destination( std::move( source ) );
+
+    EXPECT_EQ( source.size(), 0 );
+    EXPECT_EQ( destination.size(), 1 );
+    EXPECT_EQ( destination.get<ITestInterface>(), element );
+}
+
+TEST( UniqueRealizationContainer, MoveAssignment )
+{
+    UniqueRealizationContainer<ITestBase> source;
+    source.registerInterface<ITestInterface, TestRealization0>();
+    source.add<ITestInterface>();
+    const ITestInterface* element = source.get<ITestInterface>();
+
+    UniqueRealizationContainer<ITestBase> destination;
+    destination.registerClass<TestRealization1>();
+    destination.add<TestRealization1>();
+
+    destination = std::move( source );
+
+    EXPECT_EQ( source.size(), 0 );
+    EXPECT_FALSE( source.isRegistered<ITestInterface>() );
+
+    EXPECT_EQ( destination.size(), 1 );
+    EXPECT_EQ( destination.get<ITestInterface>(), element );
+    EXPECT_FALSE( destination.isRegistered<TestRealization1>() );
+
+    //Both containers can still be used
+    source.registerClass<TestRealization1>();
+    source.add<TestRealization1>();
+    EXPECT_EQ( source.size(), 1 );
+
+    destination.remove<ITestInterface>();
+    EXPECT_EQ( destination.size(), 0 );
+}

@@ -174,3 +174,63 @@ TEST( MappedRealizationContainer, Visit )
 
     EXPECT_EQ( controlNumber, 4 );
 }
+
+TEST( MappedRealizationContainer, AddUnregistered )
+{
+    MappedRealizationContainer<int, ITestBase> container;
+    container.registerClass<TestRealization1>();
+
+#ifdef _DEBUG
+    EXPECT_DEATH( container.add<TestRealization0>( 0 ), "itRegisteredClass != m_registeredClasses.end" );
+#else
+    EXPECT_EQ( container.add<TestRealization0>( 0 ), nullptr );
+    EXPECT_FALSE( container.contains( 0 ) );
+    EXPECT_EQ( container.size(), 0 );
+
+    //A failed add must not affect the elements that the key already has
+    container.add<TestRealization1>( 1 );
+    EXPECT_EQ( container.add<TestRealization0>( 1 ), nullptr );
+    EXPECT_TRUE( container.contains<TestRealization1>( 1 ) );
+    EXPECT_EQ( container.size(), 1 );
+#endif
+}
+
+TEST( MappedRealizationContainer, MoveConstructor )
+{
+    MappedRealizationContainer<int, ITestBase> source;
+    source.registerInterface<ITestInterface, TestRealization0>();
+    source.add<ITestInterface>( 0 );
+    const ITestInterface* element = source.get<ITestInterface>( 0 );
+
+    MappedRealizationContainer<int, ITestBase> destination( std::move( source ) );
+
+    EXPECT_EQ( source.size(), 0 );
+    EXPECT_EQ( destination.size(), 1 );
+    EXPECT_EQ( destination.get<ITestInterface>( 0 ), element );
+
+    //The registered classes are moved too
+    destination.add<ITestInterface>( 1 );
+    EXPECT_EQ( destination.size(), 2 );
+}
+
+TEST( MappedRealizationContainer, MoveAssignment )
+{
+    MappedRealizationContainer<int, ITestBase> source;
+    source.registerInterface<ITestInterface, TestRealization0>();
+    source.add<ITestInterface>( 0 );
+    const ITestInterface* element = source.get<ITestInterface>( 0 );
+
+    MappedRealizationContainer<int, ITestBase> destination;
+    destination.registerClass<TestRealization1>();
+    destination.add<TestRealization1>( 5 );
+
+    destination = std::move( source );
+
+    EXPECT_EQ( source.size(), 0 );
+    EXPECT_FALSE( source.isRegistered<ITestInterface>() );
+
+    EXPECT_EQ( destination.size(), 1 );
+    EXPECT_EQ( destination.get<ITestInterface>( 0 ), element );
+    EXPECT_FALSE( destination.contains( 5 ) );
+    EXPECT_FALSE( destination.isRegistered<TestRealization1>() );
+}

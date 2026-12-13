@@ -30,11 +30,15 @@ namespace puma
             , m_factories( std::move( _container.m_factories ) )
         {}
 
-        UniqueRealizationContainer& operator =( const UniqueRealizationContainer<BaseClass>&& _container )
+        UniqueRealizationContainer& operator =( UniqueRealizationContainer<BaseClass>&& _container ) noexcept
         {
-            m_elements = std::move(_container.m_elements);
-            m_registeredClasses = std::move(_container.m_registeredClasses);
-            m_factories = std::move(_container.m_factories);
+            if (this != &_container)
+            {
+                clear();
+                m_elements = std::move( _container.m_elements );
+                m_registeredClasses = std::move( _container.m_registeredClasses );
+                m_factories = std::move( _container.m_factories );
+            }
             return *this;
         }
 

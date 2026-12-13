@@ -23,8 +23,8 @@ namespace puma
         MappedRealizationContainer( const MappedRealizationContainer<Key, BaseClass>& _container ) = delete;
 
         MappedRealizationContainer( MappedRealizationContainer<Key, BaseClass>&& _container ) noexcept
-            : m_elements( std::move( _container ) )
-            , m_containerRegistryTemplate( std::move( _container ) )
+            : m_elements( std::move( _container.m_elements ) )
+            , m_containerRegistryTemplate( std::move( _container.m_containerRegistryTemplate ) )
         {}
 
         virtual ~MappedRealizationContainer()
@@ -32,10 +32,14 @@ namespace puma
             clear();
         }
 
-        MappedRealizationContainer& operator =( const MappedRealizationContainer&& _container )
+        MappedRealizationContainer& operator =( MappedRealizationContainer&& _container ) noexcept
         {
-            m_elements = std::move(_container.m_elements);
-            m_containerRegistryTemplate = std::move(_container.m_containerRegistryTemplate);
+            if (this != &_container)
+            {
+                clear();
+                m_elements = std::move( _container.m_elements );
+                m_containerRegistryTemplate = std::move( _container.m_containerRegistryTemplate );
+            }
             return *this;
         }
 
@@ -141,6 +145,10 @@ namespace puma
             if (nullptr != result)
             {
                 onAdded( _key, result, _typeIndex );
+            }
+            else if (itElement->second.size() == 0)
+            {
+                m_elements.erase( itElement ); //Do not leave an empty entry for _key
             }
 
             return result;
