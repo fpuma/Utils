@@ -1,6 +1,8 @@
 #pragma once
 
+#include <assert.h>
 #include <mutex>
+#include <utility>
 
 namespace puma
 {

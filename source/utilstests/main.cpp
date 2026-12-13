@@ -4,8 +4,7 @@
 int main( int argc, char* argv[] )
 {
     ::testing::InitGoogleTest( &argc, argv );
-    ::RUN_ALL_TESTS();
-    return 0;
+    return RUN_ALL_TESTS();
 }
 
 //Adding all headers to check for build issues
@@ -22,6 +21,7 @@ int main( int argc, char* argv[] )
 #include <utils/geometry/shapes/shapedefs.h>
 #include <utils/geometry/geometryhelpers.h>
 #include <utils/geometry/vec2.h>
+#include <utils/geometry/vec2i.h>
 #include <utils/geometry/vec3.h>
 #include <utils/graphics/color.h>
 #include <utils/graphics/dimensions.h>

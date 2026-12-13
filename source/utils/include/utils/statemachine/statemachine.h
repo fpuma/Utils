@@ -2,6 +2,8 @@
 #include <utils/statemachine/istate.h>
 
 #include <assert.h>
+#include <map>
+#include <memory>
 
 namespace puma
 {
